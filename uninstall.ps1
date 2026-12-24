@@ -51,6 +51,7 @@ exit $global:code
 }
 
 $userDir = Join-Path $env:LOCALAPPDATA 'WEBHOST'
+$appDir = Join-Path $env:LOCALAPPDATA 'Programs\WEBHOST'
 $configDir = Join-Path $env:APPDATA 'WEBHOST'
 $programDir = Join-Path $env:ProgramFiles 'WEBHOST'
 $dataDir = Join-Path $env:ProgramData 'WEBHOST'
@@ -108,6 +109,13 @@ try {
 }
 
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $userDir
+# The desktop app.
+Get-Process webhost-desktop -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$appDir\*" } | Stop-Process -Force
+for ($i = 0; $i -lt 10 -and (Test-Path $appDir); $i++) {
+  Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $appDir
+  if (Test-Path $appDir) { Start-Sleep -Milliseconds 500 }
+}
+Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path ([Environment]::GetFolderPath('Programs')) 'WEBHOST.lnk')
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 if ($userPath -and ((($userPath -split ';') -contains $userDir) -or (($userPath -split ';') -contains $programDir))) {
   [Environment]::SetEnvironmentVariable('Path', (($userPath -split ';') | Where-Object { $_ -and $_ -ne $userDir -and $_ -ne $programDir }) -join ';', 'User')
@@ -119,7 +127,7 @@ if ($purge) {
   Say "Kept this computer's ID and owner account in $configDir (delete that folder to remove them)."
 }
 
-$left = @($programDir, $dataDir, $userDir) | Where-Object { Test-Path $_ }
+$left = @($programDir, $dataDir, $userDir, $appDir) | Where-Object { Test-Path $_ }
 # A deleted service disappears once nothing has it open any more.
 for ($i = 0; $i -lt 20 -and (Get-Service -Name WEBHOST -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
 if (Get-Service -Name WEBHOST -ErrorAction SilentlyContinue) { $left += 'the WEBHOST service' }

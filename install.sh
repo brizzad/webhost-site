@@ -118,6 +118,9 @@ case "$STYPE:$DESKTOP" in
   wayland:*GNOME*) BACKEND=xdg-desktop-portal-gnome ;;
   wayland:*) BACKEND=wayvnc ;;
   x11:*) BACKEND=x11vnc ;;
+  # No desktop session (a computer without a monitor, or over SSH): WEBHOST
+  # runs its own private desktop, if nobody is signed in to another one.
+  :*) BACKEND="labwc wayvnc" ;;
 esac
 
 if [ "$ASSET" = webhost-x86_64.pkg.tar.zst ]; then
@@ -132,10 +135,30 @@ else
   mkdir -p "$HOME/.local/bin"
   install -m 755 "$tmp/webhost-linux-x86_64" "$HOME/.local/bin/webhost"
   WEBHOST="$HOME/.local/bin/webhost"
+  # The desktop app, on computers with a desktop (Arch: in the package).
+  if [ -n "$STYPE" ] && grep -q "  webhost-desktop-linux-x86_64\$" "$tmp/SHA256SUMS"; then
+    say "Installing the desktop app"
+    fetch webhost-desktop-linux-x86_64
+    install -m 755 "$tmp/webhost-desktop-linux-x86_64" "$HOME/.local/bin/webhost-desktop"
+    data="${XDG_DATA_HOME:-$HOME/.local/share}"
+    mkdir -p "$data/applications" "$data/icons/hicolor/scalable/apps"
+    curl -fsSL -o "$data/icons/hicolor/scalable/apps/io.github.brizzad.WebhostDesktop.svg" "${SITE}favicon.svg" || true
+    cat > "$data/applications/io.github.brizzad.WebhostDesktop.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=WEBHOST
+GenericName=Remote desktop
+Comment=Connect to your computers, and make this one reachable
+Exec="$HOME/.local/bin/webhost-desktop"
+Icon=io.github.brizzad.WebhostDesktop
+Categories=Network;RemoteAccess;
+EOF
+  fi
 fi
 check_runs "$WEBHOST"
 if [ -n "$BACKEND" ]; then
-  pkg_install "$BACKEND" || note "Remote desktop needs $BACKEND on this desktop; the terminal works without it."
+  # shellcheck disable=SC2086 # a list of packages
+  pkg_install $BACKEND || note "Remote desktop needs $BACKEND on this desktop; the terminal works without it."
 fi
 
 say "Setting up this computer"
@@ -152,7 +175,8 @@ say "Starting WEBHOST now and whenever this computer starts"
 "$WEBHOST" service install < /dev/null
 if loginctl enable-linger "$USER" 2>/dev/null; then
   note "It starts at boot, before you sign in. The terminal works from then on; the"
-  note "remote desktop works while you are signed in to your desktop."
+  note "remote desktop shows your session while you are signed in, and otherwise a"
+  note "private desktop of its own if labwc and wayvnc are installed."
 else
   note "It starts when you sign in (could not enable start-at-boot: loginctl enable-linger $USER)."
 fi
@@ -181,6 +205,9 @@ if [ "$WEBHOST" = "$HOME/.local/bin/webhost" ]; then
   printf '  Updates:      automatic (signed; installed when nobody is connected).\n'
 else
   printf '  Updates:      with your system updates (pacman -Syu).\n'
+fi
+if command -v webhost-desktop >/dev/null || [ -x "$HOME/.local/bin/webhost-desktop" ]; then
+  printf '  Desktop app:        WEBHOST in your applications menu\n'
 fi
 printf '  Check it any time:  webhost status\n'
 printf '  Logs:               journalctl --user -u webhost -f\n'

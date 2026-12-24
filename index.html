@@ -90,6 +90,11 @@
             <p>An authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…). Setup shows a QR code to scan.</p>
             <p class="alt">To connect from another computer or phone you only need a browser: <a href="app/">open the app</a>.</p>
           </div>
+          <div class="dl">
+            <h3><span class="os os-key"></span> Desktop and phone apps</h3>
+            <p>The installers add the <strong>desktop app</strong> (WEBHOST in the Start or applications menu). To connect from a computer that should not be reachable itself, download only the app: <a href="https://github.com/brizzad/webhost-site/releases/latest/download/webhost-desktop-windows-x86_64.exe">Windows</a>, <a href="https://github.com/brizzad/webhost-site/releases/latest/download/webhost-desktop-linux-x86_64">Linux</a>.</p>
+            <p class="alt">Android 11 or newer: <a href="https://github.com/brizzad/webhost-site/releases/latest/download/webhost-android.apk">webhost-android.apk</a>, then choose “Add phone” on a computer's page.</p>
+          </div>
         </div>
 
         <h3 class="mt">Remote desktop on Linux</h3>
@@ -107,7 +112,10 @@
           </table>
         </div>
 
-        <p class="alt">The installer adds what your desktop needs (the KDE or GNOME portal, <code>wayvnc</code> or <code>x11vnc</code>). The remote desktop works while you are signed in to your desktop; the terminal also works before you sign in.</p>
+        <p class="alt">The installer adds what your desktop needs (the KDE or GNOME portal, <code>wayvnc</code> or <code>x11vnc</code>). While nobody is signed in, WEBHOST shows a private desktop of its own (with <code>labwc</code> and <code>wayvnc</code>).</p>
+
+        <h3 class="mt">Computers without a monitor</h3>
+        <p class="alt">On Windows, connect and choose “Turn on virtual screen” (or run <code>webhost virtual-screen on</code>): it installs a signed, open-source display driver, and switches itself off while a monitor is connected. On Linux a virtual screen is added by itself.</p>
 
         <h3 class="mt">Useful commands on the computer</h3>
         <pre><code>webhost status                         <span class="c"># computer ID, owner, whether it is running, desktop backend</span>

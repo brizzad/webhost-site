@@ -35,12 +35,16 @@ rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/webhost.service"
 systemctl --user daemon-reload < /dev/null 2>/dev/null || true
 # Anything still running from this install (e.g. a foreground `webhost run`).
 pkill -u "$(id -u)" -x webhost 2>/dev/null || true
+pkill -u "$(id -u)" -x webhost-desktop 2>/dev/null || true
+# The private desktop for computers where nobody is signed in.
+pkill -u "$(id -u)" -f "labwc -C ${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/webhost/session" 2>/dev/null || true
 
 say "Removing the program"
 if command -v pacman >/dev/null && pacman -Qq webhost >/dev/null 2>&1; then
   sudo pacman -R --noconfirm webhost < /dev/null
 fi
-rm -f "$HOME/.local/bin/webhost"
+rm -f "$HOME/.local/bin/webhost" "$HOME/.local/bin/webhost-desktop" "$HOME"/.local/bin/.webhost-desktop.{new,old,bad}
+rm -f "$DATA_HOME/applications/io.github.brizzad.WebhostDesktop.desktop" "$DATA_HOME/icons/hicolor/scalable/apps/io.github.brizzad.WebhostDesktop.svg"
 # The desktop entry the agent writes when no package installed one.
 entry="$DATA_HOME/applications/$APP_ID.desktop"
 if [ -f "$entry" ] && grep -q "webhost" "$entry"; then rm -f "$entry"; fi

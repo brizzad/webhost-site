@@ -126,6 +126,31 @@ $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 $parts = @(($userPath -split ';') | Where-Object { $_ -and $_ -ne $dir -and $_ -ne $programDir }) + $programDir
 [Environment]::SetEnvironmentVariable('Path', $parts -join ';', 'User')
 
+# The desktop app: for this user, with a Start menu entry. It updates itself.
+$appInstalled = $false
+$appAsset = 'webhost-desktop-windows-x86_64.exe'
+$appLine = ($sums -split "`n") | Where-Object { $_ -match "^([0-9a-f]{64})  $([regex]::Escape($appAsset))\s*$" } | Select-Object -First 1
+if ($appLine) {
+  Say 'Installing the desktop app'
+  $appDir = Join-Path $env:LOCALAPPDATA 'Programs\WEBHOST'
+  $appExe = Join-Path $appDir 'webhost-desktop.exe'
+  $appDownload = "$appExe.download"
+  try {
+    New-Item -ItemType Directory -Force -Path $appDir | Out-Null
+    Invoke-WebRequest -UseBasicParsing -Uri "$Repo/$appAsset" -OutFile $appDownload
+    if ((Get-FileHash -Algorithm SHA256 $appDownload).Hash.ToLowerInvariant() -ne ($appLine -split '\s+')[0]) { throw 'it failed its checksum' }
+    Move-Item -Force $appDownload $appExe
+    Unblock-File $appExe
+    $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'WEBHOST.lnk'))
+    $shortcut.TargetPath = $appExe
+    $shortcut.Save()
+    $appInstalled = $true
+  } catch {
+    Remove-Item -ErrorAction SilentlyContinue $appDownload
+    Write-Host "    The desktop app was not installed ($($_.Exception.Message)). Everything else works; close the app if it is open and run this again to retry." -ForegroundColor Yellow
+  }
+}
+
 $status = & $exe --config $config status
 $id = ($status | Select-String '^id:\s*([0-9 ]+?)\s{2}').Matches | ForEach-Object { $_.Groups[1].Value } | Select-Object -First 1
 $owner = ($status | Select-String '^owner:\s*(.+)$').Matches | ForEach-Object { $_.Groups[1].Value } | Select-Object -First 1
@@ -138,6 +163,7 @@ Write-Host "  Connect from: $App"
 Write-Host ''
 Write-Host '  Sign in there with this username, your password and a code from your authenticator app.'
 Write-Host '  Updates:      automatic (signed; installed when nobody is connected). Nothing to do.'
+if ($appInstalled) { Write-Host '  Desktop app:  WEBHOST in the Start menu' }
 Write-Host ''
 Write-Host '  Check it any time:  webhost status       (in a new terminal)'
 Write-Host "  Service log:        $env:ProgramData\WEBHOST\logs\agent.log (administrators)"
