@@ -102,6 +102,7 @@ $config = Join-Path $env:APPDATA 'WEBHOST\agent.json'
 Say 'Setting up this computer'
 # An existing setup is kept (webhost setup --force replaces the account).
 if ($env:RC_USERNAME -and $env:RC_PASSWORD -and $env:RC_TOTP_SECRET) {
+  $env:WEBHOST_ACTIVATION_CODE = $env:RC_ACTIVATION_CODE
   & $exe --config $config setup --username $env:RC_USERNAME --password-env RC_PASSWORD --totp-secret $env:RC_TOTP_SECRET
 } else {
   & $exe --config $config setup
@@ -161,7 +162,7 @@ Write-Host "  Computer ID:  $id"
 Write-Host "  Username:     $owner"
 Write-Host "  Connect from: $App"
 Write-Host ''
-Write-Host '  Sign in there with this username, your password and a code from your authenticator app.'
+Write-Host '  Sign in there by scanning the QR code with the WEBHOST app, or with this username, your password and a code from your authenticator app.'
 Write-Host '  Updates:      automatic (signed; installed when nobody is connected). Nothing to do.'
 if ($appInstalled) { Write-Host '  Desktop app:  WEBHOST in the Start menu' }
 Write-Host ''

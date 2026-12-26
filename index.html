@@ -87,7 +87,8 @@
           </div>
           <div class="dl">
             <h3><span class="os os-key"></span> What you need</h3>
-            <p>An authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…). Setup shows a QR code to scan.</p>
+            <p>An activation code, for a computer that is new to WEBHOST. You get it from the person who gave you WEBHOST; it works once.</p>
+            <p>An authenticator on your phone. Best is the <a href="https://github.com/brizzad/webhost-site/releases/latest/download/webhost-android.apk">WEBHOST app for Android</a>: from then on you sign in by scanning a QR code. Any other one works too (Google Authenticator, Microsoft Authenticator, Aegis, 1Password…). Setup shows the code to scan.</p>
             <p class="alt">To connect from another computer or phone you only need a browser: <a href="app/">open the app</a>.</p>
           </div>
           <div class="dl">
@@ -120,10 +121,17 @@
         <h3 class="mt">Games</h3>
         <p class="alt">“Game mode” above the remote desktop (website and desktop app) fills the screen and lets the mouse turn the camera without stopping at the edge of the page. In the Android app the joystick walks and swiping looks around. For Windows computers, and KDE Plasma or GNOME on Linux.</p>
 
+        <h3 class="mt">Signing in with your phone</h3>
+        <p class="alt">The sign-in page shows a QR code. Scan it with the paired WEBHOST app, check what it says, and confirm with your fingerprint or screen lock: no password, no code. Already using another authenticator? Choose “Add phone” once you are signed in, then “Use only this phone” in the app. In the app's settings you can also have it ask for the phone's lock, or a PIN of its own, whenever it is opened.</p>
+
+        <h3 class="mt">Just watching</h3>
+        <p class="alt">“Watch” above the remote desktop (and under Control in the app) shows the screen a second or two late, which lets the picture run smoothly on an uneven connection. For Windows computers, and KDE Plasma or GNOME on Linux.</p>
+
         <h3 class="mt">Useful commands on the computer</h3>
         <pre><code>webhost status                         <span class="c"># computer ID, owner, whether it is running, desktop backend</span>
 webhost allow desktop,terminal,power   <span class="c"># what may be used remotely (power is off by default)</span>
-webhost setup --force                  <span class="c"># new password / authenticator, same ID</span></code></pre>
+webhost setup --force                  <span class="c"># new password / authenticator, same ID</span>
+webhost phones add                     <span class="c"># pair a phone from here (a new or lost one)</span></code></pre>
         <p class="alt">On Windows, open a new terminal after installing to use them. Changes apply to the background service when run in an administrator terminal (or run the installer again); on Linux they apply at once.</p>
 
         <h3 class="mt">Uninstall</h3>
@@ -172,7 +180,7 @@ webhost setup --force                  <span class="c"># new password / authenti
           </div>
           <div class="point">
             <h3>Two factors</h3>
-            <p>A 6-digit authenticator code is required as well, and each code works once. After a few failed attempts the computer makes you wait, up to 15 minutes.</p>
+            <p>A 6-digit authenticator code is required as well (or the confirmation on your paired phone), and each code works once. After a few failed attempts the computer makes you wait, up to 15 minutes.</p>
           </div>
           <div class="point">
             <h3>Bound to the connection</h3>

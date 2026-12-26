@@ -164,7 +164,7 @@ fi
 say "Setting up this computer"
 # An existing setup is kept (webhost setup --force replaces the account).
 if [ -n "${RC_USERNAME:-}" ] && [ -n "${RC_PASSWORD:-}" ] && [ -n "${RC_TOTP_SECRET:-}" ]; then
-  "$WEBHOST" setup --username "$RC_USERNAME" --password-env RC_PASSWORD --totp-secret "$RC_TOTP_SECRET"
+  WEBHOST_ACTIVATION_CODE="${RC_ACTIVATION_CODE:-}" "$WEBHOST" setup --username "$RC_USERNAME" --password-env RC_PASSWORD --totp-secret "$RC_TOTP_SECRET"
 else
   # The script itself may be piped into bash, so answers come from the terminal.
   [ -r /dev/tty ] || die "setup needs a terminal to ask for your password (or set RC_USERNAME, RC_PASSWORD and RC_TOTP_SECRET)"
@@ -200,7 +200,7 @@ case "$desk" in
   available*) printf '  Remote desktop: %s\n' "$desk" ;;
   *) printf '  Remote desktop: \033[1;33m%s\033[0m\n' "${desk:-unknown}" ;;
 esac
-printf '  Sign in there with this username, your password and a code from your authenticator app.\n'
+printf '  Sign in there by scanning the QR code with the WEBHOST app, or with this username, your password and a code from your authenticator app.\n'
 if [ "$WEBHOST" = "$HOME/.local/bin/webhost" ]; then
   printf '  Updates:      automatic (signed; installed when nobody is connected).\n'
 else
